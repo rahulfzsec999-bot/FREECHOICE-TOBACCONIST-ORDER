@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Barcode Order - Fixed</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body{font-family:Arial;margin:20px;background:#f4f4f4;}
+h1{text-align:center;}
+#reader{width:300px;margin:auto;}
+table{width:100%;border-collapse:collapse;background:white;margin-top:20px;}
+th,td{border:1px solid #ccc;padding:10px;}
+th{background:black;color:white;}
+button{padding:10px;margin:5px;}
+@media print{button,#reader{display:none;}}
+</style>
+</head>
+
+<body>
+
+<h1>FREE CHOICE TOBACCONIST</h1>
+<div id="date"></div>
+
+<button onclick="startScanner()">Start Scanner</button>
+<button onclick="stopScanner()">Stop Scanner</button>
+<button onclick="printOrder()">Print PDF</button>
+
+<div id="reader"></div>
+
+<table id="table">
+<tr><th>Barcode</th><th>Qty</th></tr>
+</table>
+
+<script>
+let scanner;
+let products={};
+
+function setDate(){
+ document.getElementById("date").innerText="Date: "+new Date().toLocaleDateString();
+}
+
+function addProduct(code){
+ if(products[code]){
+   products[code].qty++;
+   products[code].cell.innerText=products[code].qty;
+ } else {
+   let row=document.getElementById("table").insertRow();
+   row.insertCell(0).innerText=code;
+   let qtyCell=row.insertCell(1);
+   qtyCell.innerText=1;
+   products[code]={qty:1,cell:qtyCell};
+ }
+}
+
+function startScanner(){
+ scanner = new Html5Qrcode("reader");
+ scanner.start(
+   { facingMode: "environment" },
+   { fps: 10, qrbox: 250 },
+   (decodedText) => {
+     addProduct(decodedText);
+   },
+   (err) => {}
+ ).catch(err => alert("Camera error: "+err));
+}
+
+function stopScanner(){
+ if(scanner){
+   scanner.stop().then(()=>{scanner.clear();});
+ }
+}
+
+function printOrder(){
+ window.print();
+}
+
+setDate();
+</script>
+
+</body>
+</html>
